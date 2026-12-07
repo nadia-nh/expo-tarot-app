@@ -9,6 +9,7 @@ import { useTarotStore } from '../store/tarotStore';
 import { DrawnCard, getMeaning } from '../domain/TarotCard';
 import CardImage from '../components/CardImage';
 import CardMeaning from '../components/CardMeaning';
+import CardReflection from '../components/CardReflection';
 
 export default function CardDetailScreen() {
   const theme = useTheme();
@@ -94,6 +95,7 @@ function MeaningSection({
         {selectedCard.card.suit}
       </Text>
       <CardMeaning meaning={meaning} />
+      <CardReflection drawnCard={selectedCard} />
     </>
   );
 }

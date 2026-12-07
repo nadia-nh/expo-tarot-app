@@ -45,4 +45,21 @@ async function initTables(database: SQLite.SQLiteDatabase): Promise<void> {
       value TEXT NOT NULL
     );
   `);
+  await migrate(database);
+}
+
+async function migrate(database: SQLite.SQLiteDatabase): Promise<void> {
+  const row = await database.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  if ((row?.user_version ?? 0) >= 1) return;
+
+  // v1: keywords and reflections on cached cards
+  await database.withTransactionAsync(async () => {
+    await database.execAsync(`
+      ALTER TABLE tarot_cards ADD COLUMN uprightKeywords TEXT NOT NULL DEFAULT '[]';
+      ALTER TABLE tarot_cards ADD COLUMN reversedKeywords TEXT NOT NULL DEFAULT '[]';
+      ALTER TABLE tarot_cards ADD COLUMN uprightReflection TEXT NOT NULL DEFAULT '';
+      ALTER TABLE tarot_cards ADD COLUMN reversedReflection TEXT NOT NULL DEFAULT '';
+      PRAGMA user_version = 1;
+    `);
+  });
 }

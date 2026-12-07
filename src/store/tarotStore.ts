@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { Platform } from 'react-native';
 import { TarotCard, DrawnCard, Suit, SpreadType } from '../domain/TarotCard';
 import { pickRandom, drawN, getTodayKey } from './storeUtils';
 import { getDeck, getCardByName } from '../data/hardcodedDeck';
@@ -63,7 +62,7 @@ export const useTarotStore = create<TarotState>((set, get) => ({
   selectedCard: null,
   pendingDeletionId: null,
   readingHistory: [],
-  isNetworkEnabled: Platform.OS === 'web',
+  isNetworkEnabled: true,
   isInitialized: false,
   isDark: false,
   seenTips: [],

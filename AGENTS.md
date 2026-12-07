@@ -22,7 +22,7 @@ When installing packages always use `npx expo install <package>` (not plain `npm
 
 Web persistence falls back to `localStorage` via `src/data/webStorage.ts`. The Zustand store (`src/store/tarotStore.ts`) handles this in `saveCurrentReading`, `loadHistory`, and `confirmDeletion`.
 
-`isNetworkEnabled` defaults to `true` on web so the deck is fetched from tarotapi.dev. On native it defaults to `false` (SQLite cache is used instead).
+`isNetworkEnabled` defaults to `true`. The deck comes from tarot-api.fly.dev; native caches it in SQLite, and the built-in deck (no keywords or reflections) is the offline fallback. Web requests need the API to send `Access-Control-Allow-Origin`.
 
 Dark mode: on native it follows `useColorScheme()` synced to the store in `App.tsx`. On web it is controlled by an in-app toggle (`DarkModeToggle` in `AppNavigator.tsx`, web-only).
 

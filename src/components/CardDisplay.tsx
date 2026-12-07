@@ -5,6 +5,7 @@ import { DrawnCard } from '../domain/TarotCard';
 import { getCardImage } from '../domain/cardImages';
 import { colors } from '../theme/colors';
 import CardTitle from './CardTitle';
+import CardKeywords from './CardKeywords';
 
 interface Props {
   drawnCard: DrawnCard;
@@ -77,7 +78,10 @@ export default function CardDisplay({ drawnCard, onReveal, onCardPress, cardWidt
         </View>
       </Pressable>
       {drawnCard.isRevealed && (
-        <CardTitle name={drawnCard.card.name} isReversed={drawnCard.isReversed} />
+        <>
+          <CardTitle name={drawnCard.card.name} isReversed={drawnCard.isReversed} />
+          <CardKeywords drawnCard={drawnCard} width={cardWidth} />
+        </>
       )}
     </View>
   );

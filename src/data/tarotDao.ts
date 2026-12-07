@@ -85,12 +85,19 @@ export async function insertOrReplaceCards(cards: TarotCard[]): Promise<void> {
   await db.withTransactionAsync(async () => {
     for (const card of cards) {
       await db.runAsync(
-        'INSERT OR REPLACE INTO tarot_cards (name, uprightMeaning, reversedMeaning, suit, rank) VALUES (?, ?, ?, ?, ?)',
+        `INSERT OR REPLACE INTO tarot_cards
+          (name, uprightMeaning, reversedMeaning, suit, rank,
+           uprightKeywords, reversedKeywords, uprightReflection, reversedReflection)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         card.name,
         card.uprightMeaning,
         card.reversedMeaning,
         card.suit,
-        card.rank ?? ''
+        card.rank ?? '',
+        JSON.stringify(card.uprightKeywords ?? []),
+        JSON.stringify(card.reversedKeywords ?? []),
+        card.uprightReflection ?? '',
+        card.reversedReflection ?? ''
       );
     }
   });
@@ -104,12 +111,20 @@ export async function getAllCards(): Promise<TarotCard[]> {
     reversedMeaning: string;
     suit: string;
     rank: string;
+    uprightKeywords: string;
+    reversedKeywords: string;
+    uprightReflection: string;
+    reversedReflection: string;
   }>('SELECT * FROM tarot_cards ORDER BY name');
   return rows.map((r) =>
     withRankAndSuit({
       name: r.name,
       uprightMeaning: r.uprightMeaning,
       reversedMeaning: r.reversedMeaning,
+      uprightKeywords: JSON.parse(r.uprightKeywords) as string[],
+      reversedKeywords: JSON.parse(r.reversedKeywords) as string[],
+      uprightReflection: r.uprightReflection,
+      reversedReflection: r.reversedReflection,
       suit: (r.suit as Suit) ?? Suit.Unknown,
       rank: (r.rank as Rank) || null,
     })

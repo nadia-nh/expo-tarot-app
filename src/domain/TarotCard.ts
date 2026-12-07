@@ -29,6 +29,11 @@ export interface TarotCard {
   name: string;
   uprightMeaning: string;
   reversedMeaning: string;
+  // Only the API deck has these; the built-in deck leaves them out
+  uprightKeywords?: string[];
+  reversedKeywords?: string[];
+  uprightReflection?: string;
+  reversedReflection?: string;
   suit: Suit;
   rank: Rank | null;
 }
@@ -62,6 +67,16 @@ export function withRankAndSuit(card: TarotCard): TarotCard {
 
 export function getMeaning(drawn: DrawnCard): string {
   return drawn.isReversed ? drawn.card.reversedMeaning : drawn.card.uprightMeaning;
+}
+
+export function getKeywords(drawn: DrawnCard): string {
+  const keywords = (drawn.isReversed ? drawn.card.reversedKeywords : drawn.card.uprightKeywords) ?? [];
+  const joined = keywords.join(', ');
+  return joined.charAt(0).toUpperCase() + joined.slice(1);
+}
+
+export function getReflection(drawn: DrawnCard): string {
+  return (drawn.isReversed ? drawn.card.reversedReflection : drawn.card.uprightReflection) ?? '';
 }
 
 export function rankFromLabel(label: string): Rank | null {
