@@ -12,9 +12,12 @@ interface Props {
   onReveal: () => void;
   onCardPress: (card: DrawnCard) => void;
   cardWidth?: number;
+  // Wide layout puts the name and keywords beside the card
+  wide?: boolean;
+  rowWidth?: number;
 }
 
-export default function CardDisplay({ drawnCard, onReveal, onCardPress, cardWidth = 120 }: Props) {
+export default function CardDisplay({ drawnCard, onReveal, onCardPress, cardWidth = 120, wide = false, rowWidth }: Props) {
   const theme = useTheme();
   const flipAnim = useRef(new Animated.Value(drawnCard.isRevealed ? 180 : 0)).current;
 
@@ -50,7 +53,7 @@ export default function CardDisplay({ drawnCard, onReveal, onCardPress, cardWidt
   const faceSource = getCardImage(drawnCard.card.name);
 
   return (
-    <View style={styles.wrapper}>
+    <View style={wide ? [styles.row, { width: rowWidth }] : styles.wrapper}>
       <Pressable onPress={handlePress}>
         <View style={{ width: cardWidth, height: cardHeight }}>
           {/* Card back — styled View with gold star, matching Android */}
@@ -78,10 +81,10 @@ export default function CardDisplay({ drawnCard, onReveal, onCardPress, cardWidt
         </View>
       </Pressable>
       {drawnCard.isRevealed && (
-        <>
+        <View style={wide ? styles.sideText : styles.wrapper}>
           <CardTitle name={drawnCard.card.name} isReversed={drawnCard.isReversed} />
-          <CardKeywords drawnCard={drawnCard} width={cardWidth} />
-        </>
+          <CardKeywords drawnCard={drawnCard} width={wide ? undefined : cardWidth} />
+        </View>
       )}
     </View>
   );
@@ -89,6 +92,8 @@ export default function CardDisplay({ drawnCard, onReveal, onCardPress, cardWidt
 
 const styles = StyleSheet.create({
   wrapper: { alignItems: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  sideText: { flex: 1, alignItems: 'center' },
   card: {
     backfaceVisibility: 'hidden',
     position: 'absolute',

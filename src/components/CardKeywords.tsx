@@ -5,14 +5,15 @@ import { fontFamilies } from '../theme/typography';
 
 interface Props {
   drawnCard: DrawnCard;
-  width: number;
+  // Set under a card to wrap to its width; omit beside a card to show them all
+  width?: number;
 }
 
 export default function CardKeywords({ drawnCard, width }: Props) {
   const keywords = getKeywords(drawnCard);
   if (!keywords) return null;
   return (
-    <Text style={[styles.keywords, { width }]} numberOfLines={3}>
+    <Text style={[styles.keywords, { width }]} numberOfLines={width ? 3 : undefined}>
       {keywords}
     </Text>
   );

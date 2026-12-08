@@ -1,10 +1,11 @@
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { fontFamilies } from '../theme/typography';
+import { WIDE_BREAKPOINT } from '../theme/layout';
 import { useTarotStore } from '../store/tarotStore';
 import MenuScreen from '../screens/MenuScreen';
 import ResultScreen from '../screens/ResultScreen';
@@ -50,6 +51,7 @@ function TutorialButton() {
 
 function TabNavigator() {
   const theme = useTheme();
+  const wide = useWindowDimensions().width >= WIDE_BREAKPOINT;
   const headerRight = Platform.OS === 'web' ? () => <DarkModeToggle /> : undefined;
 
   return (
@@ -57,13 +59,21 @@ function TabNavigator() {
       screenOptions={({ route }) => ({
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.onSurfaceVariant,
-        tabBarStyle: {
-          backgroundColor: theme.colors.surface,
-          height: 64,
-          paddingBottom: 8,
-          paddingTop: 4,
-          borderTopColor: theme.colors.outlineVariant,
-        },
+        // Wide screens get a side rail instead of a bottom bar
+        tabBarPosition: wide ? 'left' : 'bottom',
+        tabBarVariant: wide ? 'material' : 'uikit',
+        tabBarStyle: wide
+          ? {
+              backgroundColor: theme.colors.surfaceVariant,
+              borderRightColor: theme.colors.outlineVariant,
+            }
+          : {
+              backgroundColor: theme.colors.surfaceVariant,
+              height: 64,
+              paddingBottom: 8,
+              paddingTop: 4,
+              borderTopColor: theme.colors.outlineVariant,
+            },
         tabBarLabelPosition: 'below-icon',
         tabBarLabelStyle: {
           fontFamily: fontFamilies.light,
@@ -111,10 +121,12 @@ function TabNavigator() {
         options={{
           title: 'Arcana Flux Tarot',
           tabBarLabel: 'Menu',
+          // Left-aligned so the title doesn't run under the header buttons
+          headerTitleAlign: 'left',
           headerTitleStyle: {
             fontFamily: fontFamilies.light,
-            fontSize: 24,
-            letterSpacing: 4,
+            fontSize: 20,
+            letterSpacing: 2,
             color: theme.colors.onSurface,
           },
           headerRight: () => (

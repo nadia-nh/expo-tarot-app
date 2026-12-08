@@ -8,15 +8,17 @@ interface Props {
   disabled?: boolean;
   outlined?: boolean;
   style?: ViewStyle;
+  icon?: string;
 }
 
-export default function StylizedButton({ label, onPress, disabled, outlined = true, style }: Props) {
+export default function StylizedButton({ label, onPress, disabled, outlined = true, style, icon }: Props) {
   const theme = useTheme();
   return (
     <Button
       mode={outlined ? 'outlined' : 'contained'}
       onPress={onPress}
       disabled={disabled}
+      icon={icon}
       style={[styles.button, style]}
       labelStyle={{ fontFamily: fontFamilies.light, letterSpacing: 2 }}
       textColor={theme.colors.primary}

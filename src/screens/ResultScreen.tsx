@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  useWindowDimensions,
-  ScrollView,
-  FlatList,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Snackbar, useTheme } from 'react-native-paper';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -16,11 +10,11 @@ import { DrawnCard } from '../domain/TarotCard';
 import CardDisplay from '../components/CardDisplay';
 import StylizedButton from '../components/StylizedButton';
 import GuidanceCallout from '../components/GuidanceCallout';
+import { useCardLayout } from '../theme/layout';
 
 export default function ResultScreen() {
   const theme = useTheme();
-  const { width, height } = useWindowDimensions();
-  const isLandscape = width > height;
+  const cardLayout = useCardLayout();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<TabParamList, 'OneCard'>>();
   const spreadSize: number = route.params?.spreadSize ?? 1;
@@ -67,15 +61,13 @@ export default function ResultScreen() {
     navigation.navigate('CardDetail');
   };
 
-  const cardWidth = Math.round((height * 0.7) / 1.75);
-
   const renderCard = (item: DrawnCard, index: number) => (
     <CardDisplay
       key={item.card.name}
       drawnCard={item}
       onReveal={() => revealCard(index)}
       onCardPress={handleCardPress}
-      cardWidth={cardWidth}
+      {...cardLayout}
     />
   );
 
@@ -84,7 +76,7 @@ export default function ResultScreen() {
       label={isSpreadSaved ? 'Saved' : 'Save Reading'}
       onPress={handleSave}
       disabled={!allRevealed || isSpreadSaved}
-      style={styles.saveButton}
+      icon={isSpreadSaved ? 'check' : undefined}
     />
   );
 
@@ -107,30 +99,13 @@ export default function ResultScreen() {
     </Snackbar>
   );
 
-  if (isLandscape) {
-    return (
-      <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-        {drawTip}
-        <FlatList
-          horizontal
-          data={currentSpread}
-          keyExtractor={(item) => item.card.name}
-          contentContainerStyle={styles.horizontalList}
-          renderItem={({ item, index }) => renderCard(item, index)}
-        />
-        {saveButton}
-        {historySnackbar}
-      </View>
-    );
-  }
-
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
       {drawTip}
-      <ScrollView contentContainerStyle={styles.verticalList}>
+      <ScrollView contentContainerStyle={styles.list}>
         {currentSpread.map(renderCard)}
+        {saveButton}
       </ScrollView>
-      {saveButton}
       {historySnackbar}
     </View>
   );
@@ -138,20 +113,12 @@ export default function ResultScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  horizontalList: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
-    paddingHorizontal: 24,
-  },
-  verticalList: {
+  list: {
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 20,
     padding: 16,
   },
-  saveButton: { margin: 16 },
   tipWrapper: { alignItems: 'center', paddingTop: 12 },
 });

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useWindowDimensions, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -9,11 +9,11 @@ import { fontFamilies } from '../theme/typography';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import CardDisplay from '../components/CardDisplay';
 import GuidanceCallout from '../components/GuidanceCallout';
+import { useCardLayout } from '../theme/layout';
 
 export default function MenuScreen() {
   const theme = useTheme();
-  const { width, height } = useWindowDimensions();
-  const isLandscape = width > height;
+  const cardLayout = useCardLayout();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { dailyCard, selectCard, seenTips, markTipSeen, recordTipShown } = useTarotStore();
 
@@ -61,7 +61,7 @@ export default function MenuScreen() {
             drawnCard={dailyCard}
             onReveal={() => {}}
             onCardPress={handleCardPress}
-            cardWidth={isLandscape ? Math.round((height * 0.8) / 1.75) : Math.round((height * 0.7) / 1.75)}
+            {...cardLayout}
           />
         </View>
       )}
