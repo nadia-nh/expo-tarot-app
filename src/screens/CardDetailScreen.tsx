@@ -38,12 +38,14 @@ export default function CardDetailScreen() {
   }
 
   const meaning = getMeaning(selectedCard);
-  const imageWidth = wide ? Math.min(220, width * 0.35) : Math.min(240, width - 48);
+  // Side padding grows with the screen so wide layouts do not stretch edge to edge
+  const sidePadding = wide ? Math.min(160, Math.round(width * 0.1)) : 32;
+  const imageWidth = wide ? Math.min(220, width * 0.35) : Math.min(240, width - 2 * sidePadding);
 
   return (
     <ScrollView
       style={{ backgroundColor: theme.colors.background }}
-      contentContainerStyle={wide ? styles.wide : styles.narrow}
+      contentContainerStyle={[wide ? styles.wide : styles.narrow, { paddingHorizontal: sidePadding }]}
     >
       <CardImage
         cardName={selectedCard.card.name}
@@ -89,8 +91,8 @@ function MeaningSection({
 
 const styles = StyleSheet.create({
   root: { flex: 1, padding: 24, alignItems: 'center', justifyContent: 'center' },
-  narrow: { alignItems: 'center', padding: 24, gap: 24 },
-  wide: { flexDirection: 'row', alignItems: 'flex-start', padding: 24, gap: 24 },
+  narrow: { alignItems: 'center', paddingVertical: 24, gap: 24 },
+  wide: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 24, gap: 32 },
   narrowText: { alignSelf: 'stretch', alignItems: 'center' },
   wideText: { flex: 1, alignItems: 'center' },
   cardName: { fontSize: 22, letterSpacing: 2, textAlign: 'center', marginBottom: 4 },
